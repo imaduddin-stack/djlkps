@@ -492,9 +492,9 @@ def main():
     output_file = "LKPS_v2.5_Template_Isian_Data.xlsx"
     wb.save(output_file)
 
-    print(f"✓ Template berhasil dibuat: {output_file}")
-    print(f"✓ Total sheets: {len(wb.sheetnames)}")
-    print(f"✓ Sheets created:")
+    print(f"[OK] Template berhasil dibuat: {output_file}")
+    print(f"[OK] Total sheets: {len(wb.sheetnames)}")
+    print(f"[OK] Sheets created:")
     for sheet in wb.sheetnames:
         print(f"  - {sheet}")
     print("\nNotes:")

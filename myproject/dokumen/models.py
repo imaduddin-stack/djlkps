@@ -66,7 +66,7 @@ class Dokumen(models.Model):
 
     # Many-to-Many fields untuk menghubungkan dokumen dengan kegiatan/entitas lain
     kegiatan_dosen_list = models.ManyToManyField(
-        'kegiatan.KegiatanDosen',
+        'kegiatan.PenelitianDosen',
         through='EvidenceKegiatan',
         related_name='dokumen'
     )
@@ -85,6 +85,21 @@ class Dokumen(models.Model):
         through='EvidencePerson',
         related_name='dokumen'
     )
+    program_studi_list = models.ManyToManyField(
+        'profil.ProgramStudi',
+        through='EvidenceProgramStudi',
+        related_name='dokumen'
+    )
+    mitra_list = models.ManyToManyField(
+        'profil.Mitra',
+        through='EvidenceMitra',
+        related_name='dokumen'
+    )
+    sarpras_list = models.ManyToManyField(
+        'sarpras.Sarpras',
+        through='EvidenceSarpras',
+        related_name='dokumen'
+    )
 
     class Meta:
         db_table = 'evidence'
@@ -99,7 +114,7 @@ class Dokumen(models.Model):
 
 class EvidenceKegiatan(models.Model):
     evidence = models.ForeignKey(Dokumen, on_delete=models.CASCADE)
-    kegiatan_dosen = models.ForeignKey('kegiatan.KegiatanDosen', on_delete=models.CASCADE)
+    kegiatan_dosen = models.ForeignKey('kegiatan.PenelitianDosen', on_delete=models.CASCADE)
     deskripsi_link = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -149,6 +164,45 @@ class EvidencePerson(models.Model):
         verbose_name_plural = 'Evidence Person'
 
 
+class EvidenceProgramStudi(models.Model):
+    evidence = models.ForeignKey(Dokumen, on_delete=models.CASCADE)
+    program_studi = models.ForeignKey('profil.ProgramStudi', on_delete=models.CASCADE)
+    deskripsi_link = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'evidence_program_studi'
+        unique_together = ('evidence', 'program_studi')
+        verbose_name = 'Evidence Program Studi'
+        verbose_name_plural = 'Evidence Program Studi'
+
+
+class EvidenceMitra(models.Model):
+    evidence = models.ForeignKey(Dokumen, on_delete=models.CASCADE)
+    mitra = models.ForeignKey('profil.Mitra', on_delete=models.CASCADE)
+    deskripsi_link = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'evidence_mitra'
+        unique_together = ('evidence', 'mitra')
+        verbose_name = 'Evidence Mitra'
+        verbose_name_plural = 'Evidence Mitra'
+
+
+class EvidenceSarpras(models.Model):
+    evidence = models.ForeignKey(Dokumen, on_delete=models.CASCADE)
+    sarpras = models.ForeignKey('sarpras.Sarpras', on_delete=models.CASCADE)
+    deskripsi_link = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'evidence_sarpras'
+        unique_together = ('evidence', 'sarpras')
+        verbose_name = 'Evidence Sarpras'
+        verbose_name_plural = 'Evidence Sarpras'
+
+
 # --- Abstract Base Model / Mixin untuk digunakan di App lain ---
 
 class BuktiKegiatanMixin(models.Model):
@@ -165,7 +219,7 @@ class BuktiKegiatanMixin(models.Model):
         Menghubungkan Dokumen (Evidence) ke instance model ini.
         """
         model_name = self.__class__.__name__
-        if model_name == 'KegiatanDosen':
+        if model_name == 'PenelitianDosen':
             return EvidenceKegiatan.objects.get_or_create(
                 evidence=dokumen,
                 kegiatan_dosen=self,
@@ -189,6 +243,24 @@ class BuktiKegiatanMixin(models.Model):
                 person=self,
                 defaults={'deskripsi_link': deskripsi_link}
             )[0]
+        elif model_name == 'ProgramStudi':
+            return EvidenceProgramStudi.objects.get_or_create(
+                evidence=dokumen,
+                program_studi=self,
+                defaults={'deskripsi_link': deskripsi_link}
+            )[0]
+        elif model_name == 'Mitra':
+            return EvidenceMitra.objects.get_or_create(
+                evidence=dokumen,
+                mitra=self,
+                defaults={'deskripsi_link': deskripsi_link}
+            )[0]
+        elif model_name == 'Sarpras':
+            return EvidenceSarpras.objects.get_or_create(
+                evidence=dokumen,
+                sarpras=self,
+                defaults={'deskripsi_link': deskripsi_link}
+            )[0]
         raise NotImplementedError(f"attach_document() belum diimplementasikan untuk model {model_name}")
 
     def detach_document(self, dokumen):
@@ -196,7 +268,7 @@ class BuktiKegiatanMixin(models.Model):
         Memutuskan hubungan Dokumen (Evidence) dari instance model ini.
         """
         model_name = self.__class__.__name__
-        if model_name == 'KegiatanDosen':
+        if model_name == 'PenelitianDosen':
             EvidenceKegiatan.objects.filter(evidence=dokumen, kegiatan_dosen=self).delete()
         elif model_name == 'PublikasiDosen':
             EvidencePublikasi.objects.filter(evidence=dokumen, publikasi_dosen=self).delete()
@@ -204,6 +276,12 @@ class BuktiKegiatanMixin(models.Model):
             EvidenceKerjasama.objects.filter(evidence=dokumen, kerjasama=self).delete()
         elif model_name == 'Person':
             EvidencePerson.objects.filter(evidence=dokumen, person=self).delete()
+        elif model_name == 'ProgramStudi':
+            EvidenceProgramStudi.objects.filter(evidence=dokumen, program_studi=self).delete()
+        elif model_name == 'Mitra':
+            EvidenceMitra.objects.filter(evidence=dokumen, mitra=self).delete()
+        elif model_name == 'Sarpras':
+            EvidenceSarpras.objects.filter(evidence=dokumen, sarpras=self).delete()
         else:
             raise NotImplementedError(f"detach_document() belum diimplementasikan untuk model {model_name}")
 

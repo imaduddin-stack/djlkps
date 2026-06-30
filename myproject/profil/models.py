@@ -40,7 +40,7 @@ class PsStatus(models.TextChoices):
     EVALUASI_DIRI = 'Evaluasi Diri', 'Evaluasi Diri'
 
 
-class ProgramStudi(models.Model):
+class ProgramStudi(BuktiKegiatanMixin):
     nama_ps = models.CharField(max_length=255, unique=True)
     status_peringkat = models.CharField(max_length=50, choices=PsStatus.choices)
     sk_number = models.CharField(max_length=100, blank=True, null=True)
@@ -72,22 +72,22 @@ class Person(BuktiKegiatanMixin):
     person_type = models.CharField(
         max_length=20,
         choices=PersonType.choices,
-        default=PersonType.STUDENT
+        default=PersonType.FACULTY
     )
 
     # ═══ DATA UMUM ═══
     name = models.CharField(max_length=255)
-    email = models.EmailField(unique=True, null=True, blank=True)
-    phone = models.CharField(max_length=20, null=True, blank=True)
-    address = models.TextField(null=True, blank=True)
-    city = models.CharField(max_length=100, null=True, blank=True)
-    province = models.CharField(max_length=100, null=True, blank=True)
+    # email = models.EmailField(unique=True, null=True, blank=True)
+    # phone = models.CharField(max_length=20, null=True, blank=True)
+    # address = models.TextField(null=True, blank=True)
+    # city = models.CharField(max_length=100, null=True, blank=True)
+    # province = models.CharField(max_length=100, null=True, blank=True)
 
     # ═══ FACULTY-SPECIFIC ═══
-    nip = models.CharField(max_length=50, unique=True, null=True, blank=True)
+    # nip = models.CharField(max_length=50, unique=True, null=True, blank=True)
     nidn = models.CharField(max_length=50, unique=True, null=True, blank=True)
     nidk = models.CharField(max_length=50, unique=True, null=True, blank=True)
-    nuptk = models.CharField(max_length=50, unique=True, null=True, blank=True)
+    # nuptk = models.CharField(max_length=50, unique=True, null=True, blank=True)
     kategori_dosen = models.CharField(
         max_length=50,
         choices=KategoriDosen.choices,
@@ -95,21 +95,21 @@ class Person(BuktiKegiatanMixin):
         blank=True
     )
     academic_position = models.CharField(max_length=100, null=True, blank=True)
-    education_background = models.TextField(null=True, blank=True)
-    qualification_summary = models.TextField(null=True, blank=True)
+    # education_background = models.TextField(null=True, blank=True)
+    # qualification_summary = models.TextField(null=True, blank=True)
     research_interests = models.TextField(null=True, blank=True)
 
     # ═══ PENDIDIKAN FORMAL (S1, S2, S3) ═══
     pendidikan_s1_prodi = models.CharField(max_length=255, null=True, blank=True)
-    pendidikan_s1_bidang = models.CharField(max_length=255, null=True, blank=True)
+    # pendidikan_s1_bidang = models.CharField(max_length=255, null=True, blank=True)
     pendidikan_s1_universitas = models.CharField(max_length=255, null=True, blank=True)
     
     pendidikan_s2_prodi = models.CharField(max_length=255, null=True, blank=True)
-    pendidikan_s2_bidang = models.CharField(max_length=255, null=True, blank=True)
+    # pendidikan_s2_bidang = models.CharField(max_length=255, null=True, blank=True)
     pendidikan_s2_universitas = models.CharField(max_length=255, null=True, blank=True)
     
     pendidikan_s3_prodi = models.CharField(max_length=255, null=True, blank=True)
-    pendidikan_s3_bidang = models.CharField(max_length=255, null=True, blank=True)
+    # pendidikan_s3_bidang = models.CharField(max_length=255, null=True, blank=True)
     pendidikan_s3_universitas = models.CharField(max_length=255, null=True, blank=True)
 
     # ═══ BIDANG KEAHLIAN & INDUSTRI ═══
@@ -241,3 +241,52 @@ class Alumni(Person):
         self.person_type = PersonType.STUDENT
         self.status = MahasiswaStatus.LULUS
         super().save(*args, **kwargs)
+
+
+# ============================================================================
+# MITRA (COLLABORATION PARTNERS)
+# ============================================================================
+
+class Mitra(BuktiKegiatanMixin):
+    """
+    Model untuk menyimpan data mitra/institusi kolaborasi.
+    Dapat digunakan sebagai referensi untuk kegiatan (penelitian, pengabdian, kerjasama).
+    """
+
+    nama_mitra = models.CharField(max_length=255, unique=True)
+    jenis_mitra = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True,
+        help_text="Tipe mitra: Perguruan Tinggi, Industri, Lembaga Pemerintah, NGO, dll"
+    )
+    alamat = models.TextField(blank=True, null=True)
+    kota = models.CharField(max_length=100, blank=True, null=True)
+    provinsi = models.CharField(max_length=100, blank=True, null=True)
+    negara = models.CharField(max_length=100, blank=True, null=True, default='Indonesia')
+
+    # Kontak
+    contact_person = models.CharField(max_length=255, blank=True, null=True)
+    email = models.EmailField(blank=True, null=True)
+    phone = models.CharField(max_length=20, blank=True, null=True)
+    website = models.URLField(max_length=500, blank=True, null=True)
+
+    # Informasi Tambahan
+    deskripsi = models.TextField(blank=True, null=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'mitra'
+        verbose_name = 'Mitra'
+        verbose_name_plural = 'Mitra'
+        ordering = ['nama_mitra']
+        indexes = [
+            models.Index(fields=['nama_mitra']),
+            models.Index(fields=['jenis_mitra']),
+            models.Index(fields=['negara']),
+        ]
+
+    def __str__(self):
+        return f"{self.nama_mitra} ({self.jenis_mitra or 'Umum'})"

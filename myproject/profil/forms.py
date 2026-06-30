@@ -16,12 +16,11 @@ class DosenForm(forms.ModelForm):
     class Meta:
         model = Dosen
         fields = [
-            'program_studi', 'name', 'email', 'phone', 'address', 'city', 'province',
-            'nip', 'nidn', 'nidk', 'nuptk', 'kategori_dosen', 'academic_position',
+            'program_studi', 'name',  'nidn', 'nidk', 'nuptk', 'kategori_dosen', 'academic_position',
             'education_background', 'qualification_summary', 'research_interests',
-            'pendidikan_s1_prodi', 'pendidikan_s1_bidang', 'pendidikan_s1_universitas',
-            'pendidikan_s2_prodi', 'pendidikan_s2_bidang', 'pendidikan_s2_universitas',
-            'pendidikan_s3_prodi', 'pendidikan_s3_bidang', 'pendidikan_s3_universitas',
+            'pendidikan_s1_prodi',  'pendidikan_s1_universitas',
+            'pendidikan_s2_prodi',  'pendidikan_s2_universitas',
+            'pendidikan_s3_prodi',  'pendidikan_s3_universitas',
             'bidang_keahlian', 'perusahaan_industri', 'kesesuaian_kompetensi_inti_ps',
             'nomor_sertifikat_pendidik', 'tanggal_sertifikat_pendidik',
             'bidang_sertifikasi_kompetensi', 'lembaga_penerbit_sertifikasi_kompetensi',
@@ -41,7 +40,7 @@ class MahasiswaForm(forms.ModelForm):
     class Meta:
         model = Mahasiswa
         fields = [
-            'program_studi', 'name', 'email', 'phone', 'address', 'city', 'province',
+            'program_studi', 'name', 
             'nim', 'status', 'jenis_pendaftaran', 'angkatan', 'tgl_masuk', 'tgl_lulus',
             'ipk', 'total_credits_completed', 'total_credits_required'
         ]
